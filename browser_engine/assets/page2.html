@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Browser Engine Test Page 2</title>
+<style>
+  body { font: 15px/1.4 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; margin: 16px 24px; }
+  table { border-collapse: collapse; } td, th { border: 1px solid #ccc; padding: 4px 10px; }
+</style>
+</head>
+<body>
+<h1 id="p2-title">Page Two</h1>
+<p id="came-from"></p>
+<table id="data">
+  <tr><th>Item</th><th>Price</th><th>Stock</th></tr>
+  <tr><td>Widget</td><td>$4.99</td><td>12</td></tr>
+  <tr><td>Gadget</td><td>$19.50</td><td>0</td></tr>
+  <tr><td>Doohickey</td><td>$7.25</td><td>3</td></tr>
+</table>
+<p><a id="back-link" href="test_page.html">Back to the test page</a></p>
+<script>
+  var p = new URLSearchParams(location.search);
+  document.getElementById('came-from').textContent = 'from=' + (p.get('from') || 'nowhere');
+</script>
+</body>
+</html>

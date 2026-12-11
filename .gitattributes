@@ -1,0 +1,10 @@
+# Store text files with LF line endings, whatever machine commits them.
+* text=auto
+# Keep Unix line endings on checkout too for scripts and code that run on
+# macOS/Linux, even when the repo is committed from Windows.
+*.sh   text eol=lf
+*.py   text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
+*.html text eol=lf
+*.png  binary

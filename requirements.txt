@@ -1,0 +1,8 @@
+# Runtime dependencies (pip install -r requirements.txt)
+websocket-client>=1.6          # raw DevTools websocket (the engine's eyes + CDP input)
+psutil>=5.9                    # find / reap Chrome processes, read their command lines
+numpy>=1.24                    # frames for template matching
+opencv-python>=4.8             # template matching + debug overlays
+# macOS only: OS-level input (input_method="os") and bringing Chrome to the front
+pyobjc-framework-Quartz>=10.0; sys_platform == "darwin"
+pyobjc-framework-Cocoa>=10.0; sys_platform == "darwin"

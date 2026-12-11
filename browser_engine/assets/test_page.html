@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Browser Engine Test Page</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 15px/1.4 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; margin: 0; padding: 16px 24px; color: #222; }
+  h1 { font-size: 22px; margin: 0 0 12px; }
+  section { border: 1px solid #ddd; border-radius: 6px; padding: 10px 14px; margin: 0 0 12px; max-width: 760px; }
+  h2 { font-size: 15px; margin: 0 0 8px; color: #555; }
+  label { margin-right: 10px; }
+  input[type=text], textarea, select { font: inherit; padding: 3px 6px; }
+  #hover-box { display: inline-block; padding: 6px 12px; background: #eef; border: 1px dashed #88a; }
+  #spinner { display: none; color: #a60; }
+  #late-banner { background: #dfd; padding: 6px; margin-top: 6px; }
+  #cover-wrap { position: relative; display: inline-block; }
+  #cover { position: absolute; inset: 0; background: rgba(200, 0, 0, 0.08); }
+  #spacer { height: 1800px; background: linear-gradient(#fff, #f3f3f8); }
+  canvas { border: 1px solid #ccc; cursor: crosshair; }
+</style>
+</head>
+<body>
+<h1>Browser Engine Test Page</h1>
+
+<section id="counter-section">
+  <h2>Counter</h2>
+  <button id="inc-btn" data-testid="inc">Increment</button>
+  Count: <span id="count">0</span>
+  <span id="last-click"></span>
+</section>
+
+<section id="form-section">
+  <h2>Form</h2>
+  <form id="demo-form" action="#" autocomplete="off">
+    <label for="name">Name</label><input type="text" id="name" name="name" placeholder="Your name">
+    <br><br>
+    <label for="notes">Notes</label><br>
+    <textarea id="notes" name="notes" rows="3" cols="40">first line
+second line</textarea>
+    <br>
+    <label for="size">Size</label>
+    <select id="size" name="size">
+      <option value="s">Small</option>
+      <option value="m">Medium</option>
+      <option value="l">Large</option>
+    </select>
+    <input type="checkbox" id="agree" name="agree"><label for="agree">I agree</label>
+    <button type="submit" id="submit-btn">Submit</button>
+  </form>
+  <div id="result" role="status"></div>
+</section>
+
+<section id="keys-section">
+  <h2>Keys</h2>
+  <input type="text" id="keys" placeholder="press keys here">
+  <span id="key-log"></span>
+</section>
+
+<section id="hover-section">
+  <h2>Hover / delayed content / overlay</h2>
+  <div id="hover-box">Hover me</div> <span id="hover-status">not hovered</span>
+  <br><br>
+  <button id="delay-btn">Show banner later</button>
+  <span id="spinner">Loading&hellip;</span>
+  <div id="banner-slot"></div>
+  <br>
+  <div id="cover-wrap"><button id="covered-btn">Covered button</button><div id="cover"></div></div>
+  <span id="covered-status"></span>
+</section>
+
+<section id="canvas-section">
+  <h2>Canvas (template matching target)</h2>
+  <canvas id="target-canvas" width="300" height="120"></canvas>
+  <div id="canvas-click">no canvas click</div>
+</section>
+
+<section id="nav-section">
+  <h2>Navigation</h2>
+  <a id="to-page2" href="page2.html?from=test">Go to page 2</a>
+</section>
+
+<div id="spacer"></div>
+
+<section id="bottom-section">
+  <h2>Bottom of the page</h2>
+  <button id="bottom-btn">Bottom button</button>
+  <span id="bottom-status">not clicked</span>
+</section>
+
+<script>
+(function () {
+  var count = 0;
+  window.__events = [];
+  function log(kind, detail) { window.__events.push({kind: kind, detail: detail, t: Date.now()}); }
+
+  document.getElementById('inc-btn').addEventListener('click', function (e) {
+    count += 1;
+    document.getElementById('count').textContent = String(count);
+    document.getElementById('last-click').textContent = 'trusted=' + e.isTrusted;
+    log('inc', {trusted: e.isTrusted, x: e.clientX, y: e.clientY});
+  });
+
+  document.getElementById('demo-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target;
+    var text = 'Submitted: name=' + f.name.value + ', size=' + f.size.value +
+               ', agree=' + f.agree.checked + ', notes=' + f.notes.value.replace(/\n/g, '\\n');
+    document.getElementById('result').textContent = text;
+    log('submit', text);
+  });
+  document.getElementById('size').addEventListener('change', function (e) { log('size-change', e.target.value); });
+
+  var keyLog = [];
+  document.getElementById('keys').addEventListener('keydown', function (e) {
+    var mods = (e.ctrlKey ? 'Ctrl+' : '') + (e.metaKey ? 'Meta+' : '') + (e.altKey ? 'Alt+' : '') + (e.shiftKey ? 'Shift+' : '');
+    keyLog.push(mods + e.key);
+    document.getElementById('key-log').textContent = keyLog.slice(-8).join(' ');
+    window.__keys = keyLog.slice();
+  });
+
+  var hb = document.getElementById('hover-box');
+  hb.addEventListener('mouseenter', function () { document.getElementById('hover-status').textContent = 'Hovered!'; });
+  hb.addEventListener('mouseleave', function () { document.getElementById('hover-status').textContent = 'left'; });
+
+  document.getElementById('delay-btn').addEventListener('click', function () {
+    var spinner = document.getElementById('spinner');
+    spinner.style.display = 'inline';
+    setTimeout(function () {
+      spinner.style.display = 'none';
+      var slot = document.getElementById('banner-slot');
+      if (!document.getElementById('late-banner')) {
+        var d = document.createElement('div');
+        d.id = 'late-banner';
+        d.setAttribute('data-testid', 'late-banner');
+        d.textContent = 'Late banner arrived';
+        slot.appendChild(d);
+      }
+    }, 1200);
+  });
+
+  document.getElementById('cover').addEventListener('click', function () {
+    document.getElementById('covered-status').textContent = 'overlay got the click';
+  });
+  document.getElementById('covered-btn').addEventListener('click', function () {
+    document.getElementById('covered-status').textContent = 'button got the click';
+  });
+
+  document.getElementById('bottom-btn').addEventListener('click', function () {
+    document.getElementById('bottom-status').textContent = 'clicked at scrollY=' + Math.round(window.scrollY);
+  });
+
+  // A distinctive, deterministic drawing to cut a template from.
+  var c = document.getElementById('target-canvas');
+  var g = c.getContext('2d');
+  g.fillStyle = '#f7f7f7'; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = '#1e6fd9'; g.fillRect(30, 25, 70, 70);
+  g.fillStyle = '#ffffff'; g.fillRect(48, 43, 34, 34);
+  g.fillStyle = '#e8431a'; g.beginPath(); g.arc(200, 60, 34, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#ffffff'; g.lineWidth = 6;
+  g.beginPath(); g.moveTo(184, 44); g.lineTo(216, 76); g.moveTo(216, 44); g.lineTo(184, 76); g.stroke();
+  c.addEventListener('click', function (e) {
+    var r = c.getBoundingClientRect();
+    var x = Math.round(e.clientX - r.left), y = Math.round(e.clientY - r.top);
+    document.getElementById('canvas-click').textContent = 'canvas click at ' + x + ',' + y;
+    window.__canvasClick = {x: x, y: y};
+  });
+})();
+</script>
+</body>
+</html>

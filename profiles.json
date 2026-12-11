@@ -1,0 +1,19 @@
+{
+  "_comment": "Named Chrome profiles for open_browser(name) / `-P name`. Each is its own Chrome instance with its own logins. Put machine-specific profiles or overrides in profiles.local.json (git-ignored, same shape, merged per key). bounds = [left, top, right, bottom] in screen points. Never use your everyday Chrome folder as user_data_dir.",
+  "default": {
+    "description": "Day-to-day automation profile (logins you make in it persist)",
+    "port": 9250,
+    "user_data_dir": "~/ChromeProfiles/BrowserEngineDefault",
+    "bounds": [40, 40, 1320, 860],
+    "url": "about:blank",
+    "input_method": "cdp"
+  },
+  "secondary": {
+    "description": "A second, fully independent profile (separate cookies)",
+    "port": 9251,
+    "user_data_dir": "~/ChromeProfiles/BrowserEngineSecondary",
+    "bounds": [100, 80, 1380, 900],
+    "url": "about:blank",
+    "input_method": "cdp"
+  }
+}
